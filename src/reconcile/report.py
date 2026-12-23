@@ -5,6 +5,7 @@ file, so a link can jump to the exact row (Excel cannot link into a row of a CSV
 Totals on the summary are live formulas over the other sheets.
 """
 
+import datetime as dt
 import os
 from pathlib import Path
 
@@ -35,8 +36,19 @@ def spaced(value, unit: str = " Ft") -> str:
     return f'{digits}"{unit}"'
 
 
+def unused_path(path: Path, now: dt.datetime) -> Path:
+    """The path itself, or a name with the date and time if a report is already there."""
+    candidate, attempt = path, 1
+    while candidate.exists():
+        again = f"_{attempt}" if attempt > 1 else ""
+        candidate = path.with_name(f"{path.stem}_{now:%Y-%m-%d_%H-%M-%S}{again}{path.suffix}")
+        attempt += 1
+    return candidate
+
+
 def write_report(config: Config, tables: dict[str, Table], result: Result) -> Path:
-    path = config.report_path
+    """Writes a new file and returns its path. An existing report is never overwritten."""
+    path = unused_path(config.report_path, dt.datetime.now())
     path.parent.mkdir(parents=True, exist_ok=True)
     book = xlsxwriter.Workbook(path)
     book.formats[0].set_font_name("Arial")
@@ -50,7 +62,7 @@ def write_report(config: Config, tables: dict[str, Table], result: Result) -> Pa
     try:
         book.close()
     except FileCreateError as error:
-        raise SetupError(f"Cannot write {path}. If the report is open in Excel, close it and run again.") from error
+        raise SetupError(f"Cannot write {path}. Check that the folder is writable.") from error
     return path
 
 

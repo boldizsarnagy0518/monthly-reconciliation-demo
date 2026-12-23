@@ -28,6 +28,8 @@ def run(config: Config) -> Result:
     payouts, invoices = unexplained(result)
     print(f"Totals:         unexplained difference {payouts} in payouts, {invoices} in invoices")
     print(f"Report:         {path}")
+    if path != config.report_path:
+        print(f"                {config.report_path.name} already exists and was not changed")
     return result
 
 

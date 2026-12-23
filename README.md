@@ -29,7 +29,8 @@ against the list of planted errors.
 | `uv run reconcile` | Only the comparison, on the files that are already in `data/input` |
 | `uv run pytest` | The tests |
 
-Close the report in Excel before you run it again: Windows does not allow writing to an open file.
+An existing report is never overwritten. If the file is already there, the new one gets the date and time in its name,
+and the command prints that name.
 
 ## What is in the report
 
@@ -84,6 +85,9 @@ with a proper credit note.
 | False alarms | 0 |
 | Unexplained difference in the totals | 0.00 for payouts, 0.00 for invoices |
 
+The 99 errors touch 103 orders (68 certain, 35 uncertain), because 8 of them cover two or three orders (+11), 4 are
+payments without a known order (-4), and 3 orders have two errors each (-3).
+
 An error counts as found only if the type, status, order numbers, amount and document all agree. The tests repeat this
 on six other random months.
 
@@ -104,7 +108,7 @@ every file that the comparison opens, and another checks that it does not import
   order fits as well.
 - **A skipped row has a side effect.** If a payout or invoice row cannot be read, its order is also reported as unpaid or
   not invoiced. Fix the skipped rows first, then run again.
-- **The report is overwritten** on every run, so notes typed into it are lost.
+- **Notes stay in the old report.** Every run writes a new file, and notes typed into an earlier one are not copied over.
 
 ## How it was built
 
