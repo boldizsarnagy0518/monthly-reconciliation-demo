@@ -1,0 +1,38 @@
+type,orders
+refund_with_credit_note,WS-10993
+refund_with_credit_note,WS-10728
+refund_with_credit_note,WS-10911
+refund_with_credit_note,WS-10833
+refund_with_credit_note,WS-10974
+refund_with_credit_note,WS-10226
+refund_with_credit_note,WS-10069
+refund_with_credit_note,WS-10798
+combined_payment_with_all_references,WS-10889 WS-10944
+combined_payment_with_all_references,WS-10719 WS-10724
+combined_payment_with_all_references,WS-11077 WS-11087
+combined_payment_with_all_references,WS-10055 WS-10076
+combined_payment_with_all_references,WS-10815 WS-10834
+combined_payment_with_all_references,WS-10369 WS-10393
+two_part_invoice,WS-11127
+two_part_invoice,WS-11433
+two_part_invoice,WS-11256
+two_part_invoice,WS-10292
+two_part_invoice,WS-10231
+paid_in_two_parts,WS-11473
+paid_in_two_parts,WS-11379
+paid_in_two_parts,WS-11453
+paid_in_two_parts,WS-11481
+paid_by_someone_else,WS-10803
+paid_by_someone_else,WS-10422
+paid_by_someone_else,WS-10521
+paid_by_someone_else,WS-10070
+paid_by_someone_else,WS-10919
+paid_by_someone_else,WS-10086
+paid_by_someone_else,WS-10513
+paid_by_someone_else,WS-11491
+paid_on_the_last_allowed_day,WS-10647
+paid_on_the_last_allowed_day,WS-10135
+paid_on_the_last_allowed_day,WS-10480
+paid_on_the_last_allowed_day,WS-11155
+paid_on_the_last_allowed_day,WS-10110
+paid_on_the_last_allowed_day,WS-10152

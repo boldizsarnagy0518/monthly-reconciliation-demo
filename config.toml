@@ -1,0 +1,67 @@
+# The only file to edit when your exports look different.
+# Left side: the name the tool uses. Right side: the column name in YOUR file.
+
+shop_name = "Minta Webshop (kitalált adatok)"
+month = "2026-11"
+input_folder = "data/input"
+report_file = "output/egyeztetes_2026-11.xlsx"
+
+
+[orders]
+file = "rendelesek_2026-11.csv"
+encoding = "windows-1250"
+separator = ";"
+decimal = ","
+date_formats = ["%Y.%m.%d."]
+
+[orders.columns]
+number = "Rendelésszám"
+date = "Rendelés dátuma"
+customer = "Vevő neve"
+amount = "Bruttó végösszeg"
+currency = "Pénznem"
+
+
+[payouts]                          # card and bank rows; a refund is a negative amount
+file = "payouts_2026-11.csv"
+encoding = "utf-8"
+separator = ","
+decimal = "."
+date_formats = ["%d/%m/%Y"]        # day first: 05/11/2026 is 5 November
+
+[payouts.columns]
+number = "transaction_id"
+date = "payout_date"
+customer = "payer_name"
+reference = "reference"
+amount = "gross_amount"
+fee = "fee"
+net = "net_amount"
+channel = "channel"
+currency = "currency"
+
+
+[invoices]                         # a credit note is a negative amount
+file = "szamlak_2026-11.xlsx"
+sheet = "Számlák"
+decimal = ","                      # only used for cells stored as text
+date_formats = ["%Y.%m.%d."]       # only used for cells stored as text
+
+[invoices.columns]
+number = "Számlaszám"
+date = "Kiállítás dátuma"
+customer = "Vevő"
+reference = "Hivatkozás"
+amount = "Bruttó összeg"
+currency = "Deviza"
+
+
+[rules]
+currency = "HUF"
+order_prefix = "WS"                # order numbers look like WS-10234
+order_digits = 5
+card_channel = "card"              # the value that marks a card row in the payouts file
+card_fee_percent = "1.4"           # the fee agreed with the card provider
+fee_tolerance = "1.00"             # ignore fee differences up to this amount
+card_max_days = 5                  # a card payout later than this is "late"
+bank_max_days = 8                  # a bank transfer later than this is "late"
