@@ -8,7 +8,7 @@ from .match import CHECK, OK, PROBLEM, Issue
 STATUS = {OK: "Egyezik", PROBLEM: "Nem egyezik", CHECK: "Ellenőrizendő"}
 
 STATUS_MEANING = {
-    OK: "A rendelés, a pénz és a számla összeér.",
+    OK: "A rendelés, a pénz és a számla egyezik.",
     PROBLEM: "Biztos eltérés, teendő van vele.",
     CHECK: "A gép nem dönt helyette: embernek kell ránéznie.",
 }

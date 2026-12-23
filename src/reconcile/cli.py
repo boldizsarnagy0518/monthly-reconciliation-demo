@@ -5,14 +5,18 @@ import sys
 from pathlib import Path
 
 from .config import Config, SetupError, load_config
-from .load import load_table
+from .load import Table, load_table
 from .match import CHECK, OK, PROBLEM, ZERO, Result, reconcile
 from .report import write_report
 
 
-def run(config: Config) -> Result:
+def compare(config: Config) -> tuple[dict[str, Table], Result]:
     tables = {s.kind: load_table(s, config.rules.currency) for s in (config.orders, config.payouts, config.invoices)}
-    result = reconcile(tables["orders"], tables["payouts"], tables["invoices"], config.rules)
+    return tables, reconcile(tables["orders"], tables["payouts"], tables["invoices"], config.rules)
+
+
+def run(config: Config) -> Result:
+    tables, result = compare(config)
     path = write_report(config, tables, result)
 
     print("Rows read:      " + ", ".join(f"{kind} {table.rows.height}" for kind, table in tables.items()))

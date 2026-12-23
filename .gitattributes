@@ -1,3 +1,4 @@
+* text=auto eol=lf
 # The exports are test fixtures with deliberate encodings: never touch their bytes.
 data/** -text
 *.xlsx binary

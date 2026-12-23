@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Havi egyeztetés: rövid tájékoztató</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  body { font: 10.5pt/1.45 Arial, sans-serif; color: #1f2d3a; margin: 0 auto; max-width: 174mm; }
+  h1 { font-size: 20pt; margin: 0 0 4pt; color: #22404f; }
+  h2 { font-size: 12.5pt; margin: 13pt 0 4pt; color: #22404f; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  .lead { font-size: 11.5pt; }
+  .boxes { display: flex; gap: 8pt; margin-top: 5pt; }
+  .boxes div { flex: 1; padding: 7pt 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ok { background: #e4f1e8; } .bad { background: #fae3df; } .check { background: #fff1cf; }
+  .boxes b { display: block; font-size: 11.5pt; }
+  .note { margin-top: 12pt; padding-top: 6pt; border-top: 1px solid #d5dbe0; font-size: 9.5pt; color: #5f6b76; }
+</style>
+</head>
+<body>
+<h1>Havi egyeztetés</h1>
+<p class="lead">Egy webshopnál minden hónapban három listát kell összevetni: a <b>rendeléseket</b>, a <b>beérkezett
+pénzt</b> (kártya és bank) és a <b>számlákat</b>. Ez az eszköz elolvassa a három fájlt, és egyetlen Excelben megmutatja,
+mi egyezik, mi nem, és mit kell embernek megnéznie.</p>
+
+<h2>Mit kap a végén?</h2>
+<div class="boxes">
+  <div class="ok"><b>Egyezik</b>A rendelés, a pénz és a számla rendben van. Nincs vele dolga.</div>
+  <div class="bad"><b>Nem egyezik</b>Biztos eltérés. Például nem jött meg a pénz, vagy két számla készült.</div>
+  <div class="check"><b>Ellenőrizendő</b>Van valószínű magyarázat, de nem biztos. Ön dönt.</div>
+</div>
+<p style="margin-top:7pt">Az első lap egyoldalas összefoglaló. A második az eltérések listája, a legnagyobb összeggel az
+elején. Minden tételnél ott áll, mi a gond és mi a teendő, és egy kattintással az eredeti sorhoz lehet ugrani.</p>
+
+<h2>Hogyan dönt?</h2>
+<ol>
+  <li>Ha a rendelésszám és az összeg is stimmel, a tétel egyezik.</li>
+  <li>Ha egy utalás több rendelést fizet ki, mindet felsorolja, és az összeg pontosan kijön, az is egyezik.</li>
+  <li>Minden más esetben keres egy valószínű párt, de <b>csak javasolja</b>, és leírja, miért gondolja.</li>
+</ol>
+
+<h2>Egy példa</h2>
+<p>A vevő a WS-10765 rendelést fizeti ki, de a közleménybe WS-10756-ot ír. Az összeg és a név a 10765-ös rendelésre
+illik. Az eszköz ezt nem könyveli el csendben: „Ellenőrizendő” jelzést kap, és mindkét eredeti sorhoz
+link vezet.</p>
+
+<h2>Mit vesz észre?</h2>
+<ul>
+  <li><b>Pénz:</b> hiányzó, késve érkezett, eltérő összegű vagy kétszer elküldött befizetés, a beállítottól eltérő kártyadíj.</li>
+  <li><b>Számla:</b> hiányzó, dupla vagy eltérő összegű számla, visszatérítés helyesbítő számla nélkül.</li>
+  <li><b>Hivatkozás:</b> elírt vagy hiányzó rendelésszám, több rendelés egy utalásban.</li>
+</ul>
+
+<h2>Mit nem csinál?</h2>
+<ul>
+  <li>Nem könyvel, nem utal, nem állít ki számlát, és nem ír bele az eredeti fájlokba.</li>
+  <li>Nem küld adatot az internetre. A saját gépén fut.</li>
+  <li>Nem helyettesíti a könyvelőt. Azt mutatja meg, hová érdemes nézni.</li>
+</ul>
+
+<h2>Mi kell hozzá?</h2>
+<p>A három lista CSV- vagy Excel-fájlban. Első alkalommal egy rövid beállítófájlban meg kell adni, melyik oszlopnak mi a
+neve az Ön fájljaiban.</p>
+
+<p class="note">Ez egy bemutató. A benne szereplő webshop, vevők, rendelések és összegek mind kitaláltak.</p>
+</body>
+</html>

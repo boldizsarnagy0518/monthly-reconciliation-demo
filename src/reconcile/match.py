@@ -169,6 +169,20 @@ def _allocate(
             issues.append(_issue(book, "combined_payment", CHECK, reason, [doc], doc.refs,
                                  doc.amount - claim(doc.refs), facts=facts))
 
+    # Rule 1 is not blind: the number and the amount fit this order, but the name, the amount and a
+    # one-digit typo fit another open order just as well. That is a question, not a match.
+    open_orders = [o for o in book.values() if o.number not in settled]
+    for number, group in list(settled.items()):
+        doc, order = group[0], book[number]
+        if len(group) > 1 or len(doc.refs) > 1 or not doc.name_key or doc.name_key == order.name_key:
+            continue
+        rivals = [o.number for o, evidence in _similar_orders(doc, order, open_orders) if len(evidence) == 3]
+        if rivals:
+            del settled[number]
+            numbers = (number, *rivals)
+            issues.append(_issue(book, "ambiguous", CHECK, "several_orders", [doc], numbers, doc.amount - claim(numbers),
+                                 facts={"kind": kind, "reference": doc.reference, "payer": doc.customer}))
+
     # Rule 3: suggestions for a person, never a match.
     open_orders = [o for o in book.values() if o.number not in settled]
     wrong_amount: dict[str, list[Doc]] = defaultdict(list)

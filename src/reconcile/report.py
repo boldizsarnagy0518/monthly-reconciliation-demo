@@ -23,7 +23,16 @@ MONTHS = ("január február március április május június július augusztus s
 
 INK, MUTED, LINE, HEAD = "#1F2D3A", "#5F6B76", "#D5DBE0", "#22404F"
 COLORS = {OK: ("#E4F1E8", "#1D6B3A"), PROBLEM: ("#FAE3DF", "#A1301F"), CHECK: ("#FFF1CF", "#7D5600")}
-FORINT, EXACT = '#,##0" Ft"', '#,##0.00" Ft"'
+
+
+def spaced(value, unit: str = " Ft") -> str:
+    """Number format that shows 12 990 on every computer, not 12,990 on an English one.
+
+    Whole units are shown; the cell itself keeps the exact value.
+    """
+    size = abs(value)
+    digits = "# ### ##0" if size >= 1_000_000 else "# ##0" if size >= 1000 else "0"
+    return f'{digits}"{unit}"'
 
 
 def write_report(config: Config, tables: dict[str, Table], result: Result) -> Path:
@@ -100,10 +109,11 @@ class _Writer:
             sheet.merge_range(top, first, top, last, label, self.style(**look, bold=True, font_size=11))
             sheet.merge_range(top + 1, first, top + 1, last, "", self.style(**look))
             sheet.write_formula(top + 1, first, f'=COUNTIF({status_range},"{label}")',
-                                self.style(**look, bold=True, font_size=26, num_format='#,##0" db"'), mine.height)
+                                self.style(**look, bold=True, font_size=26, num_format=spaced(mine.height, " db")), mine.height)
             sheet.merge_range(top + 2, first, top + 2, last, "", self.style(**look))
+            total = mine["amount"].sum() or ZERO
             sheet.write_formula(top + 2, first, f'=SUMIFS({amount_range},{status_range},"{label}")',
-                                self.style(**look, num_format=FORINT), float(mine["amount"].sum() or 0))
+                                self.style(**look, num_format=spaced(total)), float(total))
             sheet.merge_range(top + 3, first, top + 3, last, STATUS_MEANING[status],
                               self.style(**look, font_size=9, text_wrap=True, valign="top"))
         sheet.set_row(top, 22)
@@ -118,7 +128,7 @@ class _Writer:
         sheet.write(top + 1, 3, "Állapot", head)
         sheet.write(top + 1, 4, "Darab", number_head)
         sheet.write(top + 1, 5, "Érintett összeg", number_head)
-        sheet.write(top + 1, 6, "Részletek", head)
+        sheet.write(top + 1, 6, "Részletek", self.style(bold=True, font_color="white", bg_color=HEAD, indent=1))
 
         groups: dict[tuple[str, str], list[int]] = {}
         for position, issue in enumerate(self.result.issues):
@@ -131,11 +141,11 @@ class _Writer:
             same = f'{self._issue_range("C")},"{TYPES[type_]}",{self._issue_range("B")},"{STATUS[status]}"'
             sheet.merge_range(row, 1, row, 2, TYPES[type_], self.style(**line))
             sheet.write(row, 3, STATUS[status], self.style(**line, font_color=COLORS[status][1], bold=True))
-            sheet.write_formula(row, 4, f"=COUNTIFS({same})", self.style(**line, num_format="#,##0"), len(groups[key]))
+            sheet.write_formula(row, 4, f"=COUNTIFS({same})", self.style(**line), len(groups[key]))
             sheet.write_formula(row, 5, f"=SUMIFS({self._issue_range('D')},{same})",
-                                self.style(**line, num_format=FORINT), float(amount(key)))
+                                self.style(**line, num_format=spaced(amount(key))), float(amount(key)))
             sheet.write_url(row, 6, f"internal:'{ISSUES}'!A{groups[key][0] + 2}",
-                            self.style(**line, font_color="#0B5CAD", underline=1), "legnagyobb tétel")
+                            self.style(**line, font_color="#0B5CAD", underline=1, indent=1), "legnagyobb tétel")
             row += 1
         sheet.merge_range(row, 1, row, 6,
                           "Az érintett összeg nem veszteség: azt mutatja, mekkora tételeket érdemes átnézni. "
@@ -180,7 +190,8 @@ class _Writer:
             look = {"bottom": 1, "bottom_color": LINE} | extra
             sheet.merge_range(row, 1, row, 4, label, self.style(**look))
             for column, value in ((5, payout), (6, invoice)):
-                self._number(sheet, row, column, value, self.style(**look, num_format=FORINT))
+                number = value[1] if isinstance(value, tuple) else value
+                self._number(sheet, row, column, value, self.style(**look, num_format=spaced(number)))
             row += 1
         difference = f"F{row}:G{row}"
         for criteria, status in (("==", OK), ("!=", PROBLEM)):
@@ -189,9 +200,9 @@ class _Writer:
                                                   "format": self.book.add_format({"bg_color": fill, "font_color": color})})
         muted = {"font_color": MUTED}
         sheet.merge_range(row, 1, row, 4, "Levont kártyadíj összesen", self.style(**muted))
-        sheet.write_number(row, 5, float(-totals["fees"]), self.style(**muted, num_format=EXACT))
+        sheet.write_number(row, 5, float(-totals["fees"]), self.style(**muted, num_format=spaced(totals["fees"])))
         sheet.merge_range(row + 1, 1, row + 1, 4, "Ténylegesen a számlára érkezett (nettó)", self.style(**muted))
-        sheet.write_number(row + 1, 5, float(totals["net"]), self.style(**muted, num_format=EXACT))
+        sheet.write_number(row + 1, 5, float(totals["net"]), self.style(**muted, num_format=spaced(totals["net"])))
         return row + 2
 
     def _source_line(self, sheet, row: int):
@@ -203,7 +214,7 @@ class _Writer:
             sheet.merge_range(row + i, 4, row + i, 5, note,
                               self.style(font_color=COLORS[PROBLEM][1] if skipped else MUTED, bold=bool(skipped)))
             sheet.write_url(row + i, 6, f"internal:'{COPIES[kind]}'!A1",
-                            self.style(font_color="#0B5CAD", underline=1), "sorok")
+                            self.style(font_color="#0B5CAD", underline=1, indent=1), "sorok megnyitása")
 
     # --- page 2: issues -----------------------------------------------------------------------------------
 
@@ -211,10 +222,10 @@ class _Writer:
         sheet, issues = self.sheets[ISSUES], self.result.issues
         customers = dict(self.result.orders.select("number", "customer").iter_rows())
         links = max((len(i.sources) for i in issues), default=1)
-        columns = [("Nr.", 5), ("Állapot", 14), ("Típus", 25), ("Érintett összeg", 16), ("Rendelés", 11), ("Vevő", 20),
+        columns = [("Ssz.", 5), ("Állapot", 14), ("Típus", 25), ("Érintett összeg", 16), ("Rendelés", 12), ("Vevő", 20),
                    ("Mi a gond?", 58), ("Mi a teendő?", 38), ("Hatás a kifizetésekre", 16), ("Hatás a számlákra", 16),
                    *[(f"Forrás {n}", 21) for n in range(1, links + 1)]]
-        self._table_header(sheet, columns)
+        self._table_header(sheet, columns, numbers=(3, 8, 9))
         top = {"valign": "top", "bottom": 1, "bottom_color": LINE}
         for row, issue in enumerate(issues, 1):
             what, todo = explain(issue)
@@ -223,24 +234,26 @@ class _Writer:
             sheet.write_number(row, 0, row, self.style(**top, font_color=MUTED))
             sheet.write(row, 1, STATUS[issue.status], self.style(**top, bg_color=fill, font_color=color, bold=True))
             sheet.write(row, 2, TYPES[issue.type], self.style(**top, text_wrap=True))
-            self._number(sheet, row, 3, issue.amount, self.style(**top, num_format=self._money(issue.amount), bold=True))
-            sheet.write(row, 4, "\n".join(issue.orders), self.style(**top, text_wrap=True))
+            self._number(sheet, row, 3, issue.amount, self.style(**top, num_format=spaced(issue.amount), bold=True))
+            sheet.write(row, 4, "\n".join(issue.orders), self.style(**top, text_wrap=True, indent=1))
             sheet.write(row, 5, customers[issue.orders[0]] if issue.orders else payer, self.style(**top, text_wrap=True))
             sheet.write(row, 6, what, self.style(**top, text_wrap=True))
             sheet.write(row, 7, todo, self.style(**top, text_wrap=True))
             for column, value in ((8, issue.payout_diff), (9, issue.invoice_diff)):
-                self._number(sheet, row, column, value, self.style(**top, num_format='#,##0" Ft";-#,##0" Ft";"–"', align="right"))
+                look = self.style(**top, num_format=spaced(value) if value else '"–"', align="right")
+                self._number(sheet, row, column, value, look)
             for n in range(links):
                 if n < len(issue.sources):
                     kind, source_row = issue.sources[n]
                     sheet.write_url(row, 10 + n, f"internal:'{COPIES[kind]}'!A{source_row}",
-                                    self.style(**top, font_color="#0B5CAD", underline=1),
+                                    self.style(**top, font_color="#0B5CAD", underline=1, indent=1),
                                     f"{SOURCE[kind]}, {source_row}. sor", "Ugrás a forrásfájl másolatának erre a sorára")
                 else:
                     sheet.write_blank(row, 10 + n, None, self.style(**top))
             lines = max(-(-len(what) // 56), -(-len(todo) // 36), len(issue.orders), 1)
             sheet.set_row(row, 13.5 * lines + 4)
         self._finish_table(sheet, len(columns), self.issue_last, freeze_columns=5)
+        sheet.print_area(0, 0, self.issue_last - 1, 7)  # on paper the links are no use
 
     # --- page 3: every order ---------------------------------------------------------------------------------
 
@@ -251,8 +264,9 @@ class _Writer:
             for number in issue.orders:
                 first_issue.setdefault(number, position + 2)
         self._table_header(sheet, [("Rendelés", 12), ("Dátum", 12), ("Vevő", 24), ("Rendelés összege", 17), ("Befizetve", 15),
-                                   ("Számlázva", 15), ("Visszatérítve", 14), ("Állapot", 15), ("Eltérés", 45), ("Forrás", 20)])
-        money, link = self.style(num_format=FORINT), self.style(font_color="#0B5CAD", underline=1)
+                                   ("Számlázva", 15), ("Visszatérítve", 16), ("Állapot", 16), ("Eltérés", 45), ("Forrás", 20)],
+                           numbers=(3, 4, 5, 6))
+        link = self.style(font_color="#0B5CAD", underline=1)
         for row, order in enumerate(self.result.orders.iter_rows(named=True), 1):
             fill, color = COLORS[order["status"]]
             sheet.write(row, 0, order["number"], self.style())
@@ -260,8 +274,8 @@ class _Writer:
             sheet.write(row, 2, order["customer"], self.style())
             for column, name in ((3, "amount"), (4, "paid"), (5, "invoiced"), (6, "refunded")):
                 if order[name]:
-                    self._number(sheet, row, column, order[name], money)
-            sheet.write(row, 7, STATUS[order["status"]], self.style(bg_color=fill, font_color=color, bold=True))
+                    self._number(sheet, row, column, order[name], self.style(num_format=spaced(order[name])))
+            sheet.write(row, 7, STATUS[order["status"]], self.style(bg_color=fill, font_color=color, bold=True, indent=1))
             if order["number"] in first_issue:
                 sheet.write_url(row, 8, f"internal:'{ISSUES}'!A{first_issue[order['number']]}", link,
                                 ", ".join(TYPES[t] for t in order["types"]))
@@ -310,10 +324,6 @@ class _Writer:
             return f"external:{target}"
 
     @staticmethod
-    def _money(amount) -> str:
-        return FORINT if amount == amount.to_integral_value() else EXACT
-
-    @staticmethod
     def _number(sheet, row: int, column: int, value, style):
         """A plain amount, or a (formula, already computed value) pair."""
         if isinstance(value, tuple):
@@ -331,10 +341,11 @@ class _Writer:
         sheet.merge_range(row, 1, row, 6, text, self.style(bold=True, font_size=13, font_color=HEAD))
         sheet.set_row(row, 24)
 
-    def _table_header(self, sheet, columns: list[tuple[str, int]]):
-        head = self.style(bold=True, font_color="white", bg_color=HEAD, text_wrap=True)
+    def _table_header(self, sheet, columns: list[tuple[str, int]], numbers: tuple[int, ...]):
+        head = {"bold": True, "font_color": "white", "bg_color": HEAD, "text_wrap": True}
         for column, (name, width) in enumerate(columns):
-            sheet.write(0, column, name, head)
+            place = {"align": "right"} if column in numbers else {"indent": 1} if column - 1 in numbers else {}
+            sheet.write(0, column, name, self.style(**head, **place))
             sheet.set_column(column, column, width)
         sheet.set_row(0, 30)
 
