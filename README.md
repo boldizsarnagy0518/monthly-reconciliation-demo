@@ -112,8 +112,6 @@ every file that the comparison opens, and another checks that it does not import
 
 ## How it was built
 
-AI coding agents wrote most of the code under my direction.
-
 ```
 config.toml        column names, formats and rules
 src/reconcile/     load.py, match.py, report.py, texts.py (all Hungarian texts), cli.py
